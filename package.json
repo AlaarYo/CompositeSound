@@ -5,7 +5,50 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/music-filter.test.js tests/youtube-parser.test.js tests/mood-classifier.test.js tests/playlists-store.test.js tests/offline-manager.test.js tests/history-reporter.test.js"
+    "test": "node --test tests/music-filter.test.js tests/youtube-parser.test.js tests/mood-classifier.test.js tests/playlists-store.test.js tests/offline-manager.test.js tests/history-reporter.test.js",
+    "build:portable": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.compositesound.app",
+    "productName": "CompositeSound",
+    "directories": {
+      "output": "dist-installer"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-youtube.js",
+      "adblock-youtube.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "src/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      },
+      {
+        "from": "browser-extension",
+        "to": "browser-extension"
+      },
+      {
+        "from": "browser-extension-firefox",
+        "to": "browser-extension-firefox"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "CompositeSound-${version}-portable.exe"
+    }
   },
   "keywords": [
     "music",
@@ -18,6 +61,7 @@
   "author": "CompositeSound",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^34.5.8"
+    "electron": "^34.5.8",
+    "electron-builder": "^26.18.0"
   }
 }

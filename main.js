@@ -25,12 +25,29 @@ let localServerPort = 39282;
 let pendingContinuations = [];
 let sessionKeepAliveTimer = null;
 
-const DATA_DIR = path.join(__dirname, 'data');
-const BIN_DIR = path.join(__dirname, 'bin');
+const PORTABLE_BASE_DIR = app.isPackaged
+  ? process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(app.getPath('exe'))
+  : __dirname;
+const RESOURCES_BASE_DIR = app.isPackaged ? process.resourcesPath : __dirname;
+
+function resolveWritableDataDir() {
+  const preferred = path.join(PORTABLE_BASE_DIR, 'data');
+  if (!app.isPackaged) return preferred;
+  try {
+    if (!fs.existsSync(preferred)) fs.mkdirSync(preferred, { recursive: true });
+    fs.accessSync(preferred, fs.constants.W_OK);
+    return preferred;
+  } catch {
+    return path.join(app.getPath('userData'), 'data');
+  }
+}
+
+const DATA_DIR = resolveWritableDataDir();
+const BIN_DIR = path.join(RESOURCES_BASE_DIR, 'bin');
 const OFFLINE_DIR = path.join(DATA_DIR, 'offline');
 const OFFLINE_MUSICS_DIR = path.join(DATA_DIR, 'Musiques_Hors_Ligne');
-const EXTENSION_DIR = path.join(__dirname, 'browser-extension');
-const FIREFOX_EXTENSION_DIR = path.join(__dirname, 'browser-extension-firefox');
+const EXTENSION_DIR = path.join(RESOURCES_BASE_DIR, 'browser-extension');
+const FIREFOX_EXTENSION_DIR = path.join(RESOURCES_BASE_DIR, 'browser-extension-firefox');
 const CACHE_PATH = path.join(DATA_DIR, 'recommendations-cache.json');
 const DETAILS_CACHE_PATH = path.join(DATA_DIR, 'details-cache.json');
 const FAVORITES_PATH = path.join(DATA_DIR, 'favorites.json');
