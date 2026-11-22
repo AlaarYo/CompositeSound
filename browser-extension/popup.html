@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>CompositeSound Sync</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 350px;
+      padding: 16px;
+      background: #09090b;
+      color: #f4f4f7;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .disc {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fb7185, #f43f5e 52%, #881337);
+      flex-shrink: 0;
+    }
+    h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .sub { font-size: 11px; color: #a1a1aa; }
+    .ver {
+      font-size: 10.5px; color: #71717a; background: #15151b;
+      border: 1px solid rgba(255,255,255,0.08); padding: 2px 7px; border-radius: 999px;
+    }
+
+    .tabs {
+      display: flex; gap: 4px; padding: 3px; border-radius: 10px;
+      background: #15151b; border: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1; padding: 6px 10px; border: 1px solid transparent; border-radius: 7px;
+      background: transparent; color: #a1a1aa; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.42); color: #fff;
+    }
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .live-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .live-card {
+      padding: 8px 10px; border-radius: 10px; background: #15151b;
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .live-k { font-size: 10.5px; color: #71717a; text-transform: uppercase; font-weight: 700; }
+    .live-v { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #52525b; flex-shrink: 0; }
+    .dot.ok { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.55); }
+    .dot.warn { background: #f59e0b; }
+    .dot.err { background: #ef4444; }
+
+    label.field {
+      display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; color: #a1a1aa; margin: 10px 0 5px;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); background: #15151b; color: #f4f4f7;
+      font-size: 12px; font-family: Consolas, monospace; outline: none;
+    }
+    input:focus { border-color: #f43f5e; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 8px; margin: 10px 0;
+      color: #d4d4d8; font-size: 12px; cursor: pointer; line-height: 1.35;
+    }
+    .check-row input { margin-top: 2px; accent-color: #f43f5e; }
+    .btn-primary {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 999px;
+      background: #f43f5e; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-primary:hover { background: #fb7185; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 999px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.14); color: #d4d4d8;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .status {
+      margin-top: 10px; padding: 9px 10px; border-radius: 8px;
+      font-size: 12px; line-height: 1.4; display: none;
+    }
+    .status.ok { display: block; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: #34d399; }
+    .status.err { display: block; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
+    .last-sync { margin-top: 8px; font-size: 11px; color: #71717a; text-align: center; }
+
+    .tuto-list { display: flex; flex-direction: column; gap: 10px; }
+    .tuto-step {
+      padding: 10px 12px; border-radius: 10px; background: #15151b;
+      border: 1px solid rgba(255,255,255,0.07); line-height: 1.45; font-size: 12px; color: #d4d4d8;
+    }
+    .tuto-step strong { color: #fff; display: block; margin-bottom: 3px; font-size: 12.5px; }
+    .tuto-step code {
+      background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px;
+      font-family: Consolas, monospace; font-size: 11.5px; color: #fda4af;
+    }
+    .tuto-note {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.28);
+      font-size: 11.5px; color: #a7f3d0; line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="disc"></div>
+      <div>
+        <h1>CompositeSound Sync</h1>
+        <div class="sub">Chrome · Edge · Brave</div>
+      </div>
+    </div>
+    <span class="ver">v2.0</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="pane-sync">Synchronisation</button>
+    <button class="tab-btn" data-tab="pane-tuto">Tutoriel</button>
+  </div>
+
+  <!-- ONGLET 1 : SYNCHRO -->
+  <div id="pane-sync" class="pane active">
+    <div class="live-grid">
+      <div class="live-card">
+        <div class="live-k">CompositeSound</div>
+        <div class="live-v"><span id="dot-app" class="dot"></span><span id="lbl-app">Vérification...</span></div>
+      </div>
+      <div class="live-card">
+        <div class="live-k">YouTube (navigateur)</div>
+        <div class="live-v"><span id="dot-yt" class="dot"></span><span id="lbl-yt">Vérification...</span></div>
+      </div>
+    </div>
+
+    <label class="field" for="token-input">Jeton local CompositeSound</label>
+    <input id="token-input" type="text" placeholder="Collez le jeton affiché dans CompositeSound">
+
+    <label class="field" for="port-input">Port local</label>
+    <input id="port-input" type="number" value="39282" min="1024" max="65535">
+
+    <label class="check-row">
+      <input id="auto-sync" type="checkbox" checked>
+      <span><strong>Synchro auto intelligente</strong> : détecte le lancement de CompositeSound et les changements de cookies YouTube en temps réel.</span>
+    </label>
+
+    <label class="check-row">
+      <input id="silent-refresh" type="checkbox" checked>
+      <span><strong>Rafraîchissement silencieux</strong> : maintient la session YouTube fraîche sans jamais ouvrir d'onglet.</span>
+    </label>
+
+    <button id="btn-sync" class="btn-primary">Synchroniser maintenant</button>
+    <button id="btn-open-yt" class="btn-ghost" style="display:none;">Ouvrir YouTube pour me connecter ↗</button>
+
+    <div id="status-box" class="status"></div>
+    <div id="last-sync" class="last-sync"></div>
+  </div>
+
+  <!-- ONGLET 2 : TUTORIEL -->
+  <div id="pane-tuto" class="pane">
+    <div class="tuto-list">
+      <div class="tuto-step">
+        <strong>1. Connectez-vous sur YouTube</strong>
+        Assurez-vous d'être connecté à votre compte sur <code>youtube.com</code> dans ce navigateur.
+      </div>
+      <div class="tuto-step">
+        <strong>2. Copiez votre jeton local</strong>
+        Ouvrez <strong>CompositeSound</strong>, cliquez sur <em>Se connecter</em> puis copiez le <strong>jeton local</strong> et collez-le dans l'onglet <em>Synchronisation</em>.
+      </div>
+      <div class="tuto-step">
+        <strong>3. Cliquez une fois sur Synchroniser</strong>
+        L'extension envoie vos cookies uniquement vers <code>127.0.0.1</code> (votre PC, rien ne quitte votre machine).
+      </div>
+      <div class="tuto-step">
+        <strong>4. Automatique ensuite</strong>
+        Dès que CompositeSound démarre, ou dès que vous visitez YouTube, l'extension détecte les nouveaux cookies et les met à jour silencieusement en arrière-plan (badge vert <code>✓</code>).
+      </div>
+    </div>
+    <div class="tuto-note">
+      <strong>Astuce :</strong> aucun onglet caché n'est ouvert — l'extension rafraîchit votre session via une requête légère en arrière-plan (0 clignotement, 0 RAM).
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

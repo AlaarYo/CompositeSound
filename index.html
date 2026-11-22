@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CompositeSound — Lecteur Musical YouTube</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <div class="app-body">
+      <!-- BARRE LATÉRALE GAUCHE -->
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand" id="nav-brand" title="Recommandations musicales">
+            <div class="brand-disc">
+              <span class="brand-disc-core"></span>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">CompositeSound</span>
+              <span class="brand-tag">YouTube · Audio</span>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="Navigation principale">
+            <span class="sidebar-nav-group">Découverte</span>
+            <button class="nav-item active" data-target="screen-recs">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              <span class="nav-label">Pour vous</span>
+              <span class="nav-badge" id="recs-badge">0</span>
+            </button>
+
+            <button class="nav-item" data-target="screen-subscriptions">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <span class="nav-label">Abonnements</span>
+              <span class="nav-badge" id="subs-badge">0</span>
+            </button>
+
+            <button class="nav-item" data-target="screen-moods">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              </span>
+              <span class="nav-label">Humeurs &amp; Styles</span>
+              <span class="nav-badge" id="moods-badge">0</span>
+            </button>
+
+            <span class="sidebar-nav-group">Bibliothèque</span>
+            <button class="nav-item" data-target="screen-history">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <span class="nav-label">Historique</span>
+              <span class="nav-badge" id="history-badge">0</span>
+            </button>
+
+            <button class="nav-item" data-target="screen-playlists">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              </span>
+              <span class="nav-label">Mes Playlists</span>
+              <span class="nav-badge" id="fav-badge">0</span>
+            </button>
+
+            <button class="nav-item" id="nav-now-playing" data-target="screen-now-playing">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              </span>
+              <span class="nav-label">En cours</span>
+              <span class="nav-eq" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+
+            <button class="nav-item" data-target="screen-offline">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </span>
+              <span class="nav-label">Hors ligne</span>
+              <span class="nav-badge" id="offline-badge">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- ACCÈS RAPIDE AUX PLAYLISTS INTERNES -->
+        <div class="sidebar-favs">
+          <div class="sidebar-section-header">
+            <span class="sidebar-section-title">Playlists</span>
+            <button id="btn-sidebar-new-playlist" class="btn-sidebar-plus" title="Créer une playlist">+</button>
+          </div>
+          <div class="sidebar-favs-list" id="sidebar-playlists-list">
+            <p class="sidebar-favs-empty">Chargement...</p>
+          </div>
+        </div>
+
+        <!-- PIED DE SIDEBAR : COMPTE YOUTUBE + HISTORIQUE -->
+        <div class="sidebar-footer">
+          <button id="btn-youtube-auth" class="btn-sidebar-auth" title="Connexion à YouTube pour récupérer vos recommandations et synchroniser votre historique">
+            <span class="auth-dot"></span>
+            <span id="auth-label" class="truncate">Se connecter à YouTube</span>
+          </button>
+          <button id="btn-import-cookies" class="btn-sidebar-cookies" title="Importer vos cookies YouTube depuis un fichier JSON ou cookies.txt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Importer cookies</span>
+          </button>
+          <div id="watchtime-pill" class="watchtime-pill" title="Indique si vos écoutes envoient bien un ping authentifié vers votre historique YouTube">
+            <span class="watchtime-dot"></span>
+            <span id="watchtime-label">Historique YT : en attente</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ZONE DE TRAVAIL DROITE -->
+      <div class="workspace">
+        <!-- BARRE SUPÉRIEURE ÉPURÉE -->
+        <header class="topbar">
+          <div class="topbar-search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="global-search" placeholder="Filtrer ou appuyer sur Entrée pour chercher sur tout YouTube...">
+            <button id="btn-clear-global-search" class="btn-clear-search" title="Effacer la recherche" aria-label="Effacer">&times;</button>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="btn-search-youtube" class="btn btn-outline" title="Rechercher d'autres musiques sur tout YouTube">
+              <span>Chercher YT</span>
+            </button>
+            <button id="btn-refresh-feed" class="btn btn-ghost" title="Actualiser les recommandations depuis YouTube">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Actualiser</span>
+            </button>
+            <button id="btn-random-mix" class="btn btn-tonal" title="Lancer une recommandation ou piste locale au hasard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <span>Lecture aléatoire</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- ZONE DE CONTENU SCROLLABLE -->
+        <main class="app-main" id="app-main">
+
+          <!-- ================= VUE 1 : POUR VOUS ================= -->
+          <section id="screen-recs" class="view active">
+
+            <!-- Panneau si non connecté -->
+            <div id="auth-gate-card" class="auth-gate-card">
+              <div class="auth-gate-badge">CONNEXION &amp; FLUX MUSICAL</div>
+              <h1>Connectez votre compte YouTube</h1>
+              <p class="auth-gate-desc">
+                CompositeSound récupère les recommandations de votre compte YouTube, ne garde que les
+                <strong>playlists de musique, albums, morceaux et OST</strong>, et comptabilise vos écoutes dans votre historique YouTube.
+              </p>
+              <div id="auth-expired-notice" class="auth-expired-notice hidden">
+                Votre session YouTube a expiré. Cliquez sur « Synchroniser » dans l'extension navigateur ou réimportez vos cookies.
+              </div>
+
+              <div class="sync-setup-box">
+                <div class="sync-detect-bar" id="ext-detect-banner">
+                  <div class="sync-detect-left">
+                    <span id="ext-detect-dot" class="sync-detect-dot waiting"></span>
+                    <div class="sync-detect-text">
+                      <strong id="ext-detect-title">En attente de l'extension navigateur...</strong>
+                      <span id="ext-detect-sub">Aucune extension détectée pour le moment — suivez le guide ci-dessous pour l'installer en 1 minute.</span>
+                    </div>
+                  </div>
+                  <button id="btn-toggle-sync-tuto" class="btn btn-outline btn-sm">Masquer le tutoriel</button>
+                </div>
+
+                <div class="sync-token-row">
+                  <code id="sync-token-display" class="sync-token-code">Chargement du jeton...</code>
+                  <button id="btn-copy-sync-token" class="btn btn-tonal">Copier le jeton</button>
+                  <button id="btn-open-firefox-ext-folder" class="btn btn-outline">Dossier Firefox</button>
+                  <button id="btn-open-ext-folder" class="btn btn-ghost">Dossier Chrome/Edge</button>
+                </div>
+
+                <!-- TUTORIEL GUIDÉ (affiché automatiquement si aucune extension détectée, ou à la demande) -->
+                <div id="sync-tuto-panel" class="sync-tuto-panel">
+                  <div class="sync-tuto-header">
+                    <span class="sync-tuto-heading">Guide d'installation pas-à-pas</span>
+                    <div class="segmented-control" role="tablist" aria-label="Choisir votre navigateur">
+                      <button class="seg-btn active" data-tuto-browser="firefox">Firefox</button>
+                      <button class="seg-btn" data-tuto-browser="chrome">Chrome / Edge / Brave</button>
+                    </div>
+                  </div>
+
+                  <!-- TUTO FIREFOX -->
+                  <ol id="tuto-steps-firefox" class="sync-tuto-steps">
+                    <li>
+                      <span class="tuto-num">1</span>
+                      <div class="tuto-body">
+                        <strong>Ouvrez la page des modules Firefox</strong>
+                        <p>Copiez et collez <code>about:debugging#/runtime/this-firefox</code> dans la barre d'adresse de Firefox.</p>
+                        <button type="button" class="btn btn-ghost btn-xs btn-copy-url" data-copy-text="about:debugging#/runtime/this-firefox">Copier l'adresse</button>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="tuto-num">2</span>
+                      <div class="tuto-body">
+                        <strong>Chargez l'extension Firefox</strong>
+                        <p>Cliquez sur <em>Charger un module complémentaire temporaire...</em> puis sélectionnez le fichier <code>manifest.json</code> dans le dossier <code>browser-extension-firefox</code>.</p>
+                        <button type="button" class="btn btn-outline btn-xs btn-tuto-open-folder" data-browser="firefox">Ouvrir le dossier Firefox</button>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="tuto-num">3</span>
+                      <div class="tuto-body">
+                        <strong>Autorisez YouTube &amp; collez votre jeton</strong>
+                        <p>Vérifiez les permissions dans <code>about:addons</code>, cliquez sur l'icône <strong>CompositeSound Sync</strong>, collez votre jeton local puis cliquez sur <strong>Synchroniser maintenant</strong>.</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="tuto-num">4</span>
+                      <div class="tuto-body">
+                        <strong>C'est automatique ensuite !</strong>
+                        <p>L'extension détecte désormais l'ouverture de CompositeSound et le renouvellement de vos cookies YouTube en arrière-plan (sans aucun onglet caché).</p>
+                      </div>
+                    </li>
+                  </ol>
+
+                  <!-- TUTO CHROME / EDGE / BRAVE -->
+                  <ol id="tuto-steps-chrome" class="sync-tuto-steps hidden">
+                    <li>
+                      <span class="tuto-num">1</span>
+                      <div class="tuto-body">
+                        <strong>Ouvrez la page des extensions</strong>
+                        <p>Ouvrez <code>chrome://extensions/</code> (ou <code>edge://extensions/</code>) et activez le <strong>Mode développeur</strong> en haut à droite.</p>
+                        <button type="button" class="btn btn-ghost btn-xs btn-copy-url" data-copy-text="chrome://extensions/">Copier chrome://extensions/</button>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="tuto-num">2</span>
+                      <div class="tuto-body">
+                        <strong>Chargez l'extension non empaquetée</strong>
+                        <p>Cliquez sur <em>Charger l'extension non empaquetée</em> et sélectionnez le dossier <code>browser-extension</code>.</p>
+                        <button type="button" class="btn btn-outline btn-xs btn-tuto-open-folder" data-browser="chrome">Ouvrir le dossier Chrome / Edge</button>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="tuto-num">3</span>
+                      <div class="tuto-body">
+                        <strong>Collez votre jeton local &amp; synchronisez</strong>
+                        <p>Épinglez l'icône <strong>CompositeSound Sync</strong>, collez le jeton ci-dessus et cliquez sur <strong>Synchroniser maintenant</strong> (connecté sur <code>youtube.com</code>).</p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="tuto-num">4</span>
+                      <div class="tuto-body">
+                        <strong>Synchronisation automatique &amp; discrète</strong>
+                        <p>Dès que CompositeSound démarre ou que vous ouvrez YouTube, vos cookies sont mis à jour silencieusement en arrière-plan (badge vert <code>✓</code>).</p>
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+
+              <div class="auth-gate-actions">
+                <button id="btn-gate-offline" class="btn btn-primary btn-large">
+                  <span>Écouter mes musiques hors ligne (sans compte)</span>
+                </button>
+                <button id="btn-gate-import" class="btn btn-outline btn-large">
+                  <span>Importer cookies (JSON / TXT)</span>
+                </button>
+                <button id="btn-gate-login" class="btn btn-ghost btn-large">
+                  <span>Connexion fenêtre intégrée</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Contenu connecté ou résultats recherche YouTube -->
+            <div id="feed-content" class="hidden">
+              <div id="yt-search-banner" class="yt-search-banner hidden">
+                <span id="yt-search-banner-text">Résultats YouTube</span>
+                <button id="btn-exit-yt-search" class="btn btn-tonal">Revenir à l'accueil</button>
+              </div>
+              <div class="view-header">
+                <div class="view-title-row">
+                  <div>
+                    <h2>Recommandations musicales</h2>
+                    <span class="results-subtitle" id="feed-stats-text">Chargement de vos recommandations...</span>
+                  </div>
+                  <div class="sort-control">
+                    <label for="feed-sort">Trier par</label>
+                    <select id="feed-sort" class="select-sort">
+                      <option value="default" selected>Ordre YouTube</option>
+                      <option value="duration">Plus longs d'abord</option>
+                      <option value="views">Plus vues</option>
+                      <option value="alpha-asc">Titre (A &rarr; Z)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="catalog-toolbar">
+                <div class="feed-toolbar-row">
+                  <div class="quick-filters" id="feed-kind-filters">
+                    <button class="chip active" data-kind="all">Tout</button>
+                    <button class="chip" data-kind="playlist-video">Playlists &amp; Mixes</button>
+                    <button class="chip" data-kind="album">Albums</button>
+                    <button class="chip" data-kind="ost">OST</button>
+                    <button class="chip" data-kind="track">Morceaux</button>
+                    <button class="chip" data-kind="yt-playlist">Playlists YT</button>
+                  </div>
+                  <button id="btn-unhide-all" class="btn btn-ghost btn-unhide hidden" title="Réafficher les contenus masqués manuellement">
+                    Réafficher masqués
+                  </button>
+                </div>
+              </div>
+
+              <div id="feed-loading" class="feed-loading hidden">
+                <div class="spinner"></div>
+                <span>Récupération et filtrage musical de vos recommandations YouTube...</span>
+              </div>
+
+              <div id="feed-error-box" class="feed-error-box hidden">
+                <p id="feed-error-msg">Impossible de récupérer les recommandations.</p>
+                <button id="btn-retry-feed" class="btn btn-tonal">Réessayer</button>
+              </div>
+
+              <div class="grid-mosaic" id="feed-grid"></div>
+
+              <div id="feed-load-more-wrap" class="feed-load-more-wrap hidden">
+                <button id="btn-load-more" class="btn btn-outline btn-large">
+                  Charger plus de recommandations
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= VUE 2 : HUMEURS & STYLES (TRI PAR STYLE ET MOOD) ================= -->
+          <section id="screen-moods" class="view">
+            <div class="hero">
+              <span class="hero-kicker">TRI PAR STYLE MUSICAL &amp; AMBIANCE · PAGE D'ACCUEIL YOUTUBE</span>
+              <h1>Styles musicaux &amp; Humeurs</h1>
+              <p class="subtitle">Seuls les styles musicaux et moods présents sur votre page d'accueil YouTube sont proposés ci-dessous.</p>
+            </div>
+
+            <div class="discover-box">
+              <div class="discover-input-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="mood-keywords" placeholder="Tapez des mots-clés : nuit, pluie, piano, anime, jazz, étude, rétro...">
+                <button id="btn-clear-mood-keywords" class="btn-clear-search" title="Effacer les mots-clés" aria-label="Effacer">&times;</button>
+              </div>
+
+              <div class="mood-group" id="mood-group-genres">
+                <span class="group-title">Styles musicaux disponibles</span>
+                <div class="chips-row" id="mood-chips-genres"></div>
+              </div>
+
+              <div class="mood-groups-grid">
+                <div class="mood-group" id="mood-group-ambiance">
+                  <span class="group-title">Ambiance (Mood)</span>
+                  <div class="chips-row" id="mood-chips-ambiance"></div>
+                </div>
+
+                <div class="mood-group" id="mood-group-energy">
+                  <span class="group-title">Énergie</span>
+                  <div class="chips-row" id="mood-chips-energy"></div>
+                </div>
+
+                <div class="mood-group" id="mood-group-voice">
+                  <span class="group-title">Voix</span>
+                  <div class="chips-row" id="mood-chips-voice"></div>
+                </div>
+              </div>
+
+              <div class="discover-toolbar">
+                <span id="mood-match-info" class="discover-match-info">Chargement...</span>
+                <div class="action-buttons-row">
+                  <select id="mood-sort" class="select-sort select-mini" title="Ordre de tri">
+                    <option value="relevance" selected>Pertinence</option>
+                    <option value="duration">Plus longs</option>
+                    <option value="views">Plus vues</option>
+                    <option value="alpha-asc">Titre (A &rarr; Z)</option>
+                  </select>
+                  <button id="btn-mood-analyze" class="btn btn-tonal" title="Analyser les descriptions et tracklists des vidéos pour affiner les styles et moods">
+                    <span>Analyser les tracklists</span>
+                  </button>
+                  <button id="btn-mood-reset" class="btn btn-ghost">Effacer</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-mosaic" id="mood-grid"></div>
+          </section>
+
+          <!-- ================= VUE 3 : MES PLAYLISTS INTERNES ================= -->
+          <section id="screen-playlists" class="view">
+            <div class="playlists-top-bar">
+              <div class="playlists-tabs" id="playlists-tabs-bar"></div>
+              <div class="playlists-global-actions">
+                <button id="btn-create-playlist" class="btn btn-primary">+ Nouvelle playlist</button>
+                <button id="btn-import-playlists" class="btn btn-outline">Importer JSON</button>
+                <button id="btn-export-playlists" class="btn btn-ghost">Exporter JSON</button>
+              </div>
+            </div>
+
+            <div class="view-header">
+              <div class="view-title-row">
+                <div>
+                  <h2 id="pl-active-title">Favoris</h2>
+                  <span class="results-subtitle" id="pl-active-desc">Vos playlists et morceaux enregistrés</span>
+                </div>
+                <div class="favorites-header-actions">
+                  <button id="btn-pl-play-all" class="btn btn-primary">Tout lire</button>
+                  <button id="btn-pl-shuffle" class="btn btn-tonal">Aléatoire</button>
+                  <button id="btn-pl-add-url" class="btn btn-outline">+ URL YouTube</button>
+                  <button id="btn-pl-rename" class="btn btn-ghost hidden">Renommer</button>
+                  <button id="btn-pl-delete" class="btn btn-ghost btn-danger-ghost hidden">Supprimer</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-mosaic" id="playlists-items-grid"></div>
+          </section>
+
+          <!-- ================= VUE 4 : EN COURS DE LECTURE ================= -->
+          <section id="screen-now-playing" class="view view-now-playing">
+            <div id="np-ambient-bg" class="np-ambient-bg" aria-hidden="true"></div>
+
+            <!-- État vide -->
+            <div id="np-empty-state" class="np-empty-state">
+              <div class="np-empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <h2>Aucune lecture en cours</h2>
+              <p>Sélectionnez une playlist vidéo, un album, un morceau ou une OST dans « Pour vous », « Humeurs », « Mes Playlists » ou « Hors ligne ».</p>
+              <div class="np-empty-actions">
+                <button id="btn-np-empty-browse" class="btn btn-primary btn-large">Voir mes recommandations</button>
+                <button id="btn-np-empty-random" class="btn btn-outline btn-large">Lancer au hasard</button>
+              </div>
+            </div>
+
+            <!-- Contenu actif -->
+            <div id="np-active-content" class="np-active-content hidden">
+              <div class="np-layout">
+
+                <!-- COLONNE GAUCHE : POCHETTE + INFOS + ACTIONS -->
+                <div class="np-left">
+                  <div id="np-artwork-stage" class="np-artwork-stage" title="Cliquer pour Lire / Pause">
+                    <img id="np-cover-img" class="np-cover-img" src="" alt="Pochette">
+                    <div id="np-loading-overlay" class="np-loading-overlay hidden">
+                      <div class="spinner"></div>
+                      <span id="np-loading-label">Chargement du flux audio...</span>
+                    </div>
+                    <div class="np-artwork-overlay">
+                      <div class="np-artwork-play-pill">
+                        <span id="np-artwork-state-label">En lecture</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="np-meta-block">
+                    <div class="badges-row">
+                      <span id="np-badge-kind" class="badge badge-kind">Playlist</span>
+                      <span id="np-badge-duration" class="badge badge-stats">—</span>
+                      <span id="np-badge-views" class="badge badge-stats">— vues</span>
+                      <span id="np-badge-watchtime" class="badge badge-watchtime">Historique YT : en attente</span>
+                    </div>
+
+                    <h1 id="np-title" class="np-title">Titre</h1>
+
+                    <!-- LIGNE CHAÎNE YOUTUBE + BOUTON S'ABONNER -->
+                    <div id="np-channel-row" class="np-channel-row">
+                      <button id="np-channel-card" class="np-channel-card" title="Ouvrir la chaîne YouTube">
+                        <span class="np-channel-avatar-wrap">
+                          <img id="np-channel-avatar" class="np-channel-avatar hidden" src="" alt="">
+                          <span id="np-channel-fallback" class="np-channel-fallback">Y</span>
+                        </span>
+                        <span class="np-channel-text">
+                          <span id="np-channel-name" class="np-channel-name truncate">Chaîne YouTube</span>
+                          <span id="np-channel-subs" class="np-channel-subs truncate">Voir la chaîne &rsaquo;</span>
+                        </span>
+                      </button>
+                      <button id="btn-np-subscribe" class="btn btn-subscribe-yt hidden" title="S'abonner à cette chaîne YouTube">
+                        <span id="np-subscribe-label">S'abonner</span>
+                      </button>
+                    </div>
+
+                    <div id="np-mood-tags" class="tags-container"></div>
+
+                    <!-- Ajustement rapide du mood -->
+                    <div class="np-mood-editor" id="np-mood-editor">
+                      <span class="np-mood-editor-label">Mood :</span>
+                      <select id="np-edit-ambiance" class="select-sort select-mini" title="Ambiance">
+                        <option value="Calme">Calme</option>
+                        <option value="Énergique">Énergique</option>
+                        <option value="Mélancolique">Mélancolique</option>
+                        <option value="Planant">Planant</option>
+                        <option value="Sombre">Sombre</option>
+                        <option value="Joyeux">Joyeux</option>
+                      </select>
+                      <select id="np-edit-energie" class="select-sort select-mini" title="Énergie">
+                        <option value="Douce">Douce</option>
+                        <option value="Modérée">Modérée</option>
+                        <option value="Intense">Intense</option>
+                      </select>
+                      <select id="np-edit-voix" class="select-sort select-mini" title="Voix">
+                        <option value="Instrumental">Instrumental</option>
+                        <option value="Avec paroles">Avec paroles</option>
+                        <option value="Mixte">Mixte</option>
+                      </select>
+                    </div>
+
+                    <div id="np-embed-error" class="np-embed-error hidden">
+                      <div class="np-embed-error-text">
+                        <strong>Lecture intégrée bloquée par l'ayant droit</strong>
+                        <span id="np-embed-error-reason">Cette vidéo n'autorise pas la lecture hors de youtube.com.</span>
+                      </div>
+                      <button id="btn-np-watch-fallback" class="btn btn-primary">Ouvrir lecteur Watch</button>
+                    </div>
+
+                    <div class="np-actions-bar">
+                      <button id="btn-np-play" class="btn btn-primary btn-np-play">
+                        <span>Lire / Pause</span>
+                      </button>
+                      <button id="btn-np-fav" class="btn btn-icon-outline" title="Ajouter aux favoris">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      </button>
+                      <button id="btn-np-autoplay-mood" class="btn btn-outline active" title="À la fin du morceau, actualise les recommandations YouTube et lance une autre musique du même mood">
+                        <span id="np-autoplay-mood-label">Auto-mood : ON</span>
+                      </button>
+                      <button id="btn-np-playlist" class="btn btn-outline" title="Ajouter à une playlist interne">
+                        <span>+ Playlist</span>
+                      </button>
+                      <button id="btn-np-download" class="btn btn-outline" title="Télécharger en audio pour l'écoute hors ligne">
+                        <span id="np-download-label">Hors ligne</span>
+                      </button>
+                      <button id="btn-np-toggle-video" class="btn btn-outline" title="Afficher ou masquer la vidéo YouTube">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                        <span id="np-toggle-video-label">Vidéo</span>
+                      </button>
+                      <button id="btn-np-open-external" class="btn btn-ghost" title="Ouvrir sur YouTube">
+                        <span>YouTube ↗</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- COLONNE DROITE : PISTES / CHAPITRES + DESCRIPTION -->
+                <aside class="np-right">
+                  <div class="details-tab-bar">
+                    <button class="details-tab-btn active" data-tab="tab-sommaire">
+                      Pistes / Chapitres (<span id="player-track-count">0</span>)
+                    </button>
+                    <button class="details-tab-btn" data-tab="tab-description">
+                      Description YouTube
+                    </button>
+                    <button class="details-tab-btn" data-tab="tab-comments">
+                      Commentaires (<span id="player-comments-count">0</span>)
+                    </button>
+                  </div>
+
+                  <div id="tab-sommaire" class="details-tab-content active">
+                    <div id="player-tracklist-list" class="tracklist-container"></div>
+                  </div>
+
+                  <div id="tab-description" class="details-tab-content">
+                    <div class="notes-stack">
+                      <div class="panel-section">
+                        <h3>Description de la vidéo / playlist</h3>
+                        <div class="author-notes-box">
+                          <p id="player-yt-description" class="pre-text">Chargement de la description...</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="tab-comments" class="details-tab-content">
+                    <div id="player-comments-list" class="comments-list">
+                      <div class="comments-empty">Sélectionnez une vidéo YouTube pour charger ses commentaires.</div>
+                    </div>
+                  </div>
+                </aside>
+
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= VUE 5 : HORS LIGNE ================= -->
+          <section id="screen-offline" class="view">
+            <div id="offline-ytdlp-banner" class="offline-banner">
+              <div class="offline-banner-info">
+                <h2 id="offline-ytdlp-title">Bibliothèque hors ligne</h2>
+                <p id="offline-ytdlp-desc" class="results-subtitle">Vérification de yt-dlp...</p>
+              </div>
+              <div class="offline-banner-actions">
+                <button id="btn-install-ytdlp" class="btn btn-primary hidden">Installer yt-dlp automatiquement</button>
+                <button id="btn-offline-add-url" class="btn btn-outline">+ Télécharger URL YouTube</button>
+                <button id="btn-offline-play-all" class="btn btn-tonal">Tout lire hors ligne</button>
+                <button id="btn-offline-open-folder" class="btn btn-outline">Ouvrir dossier musiques</button>
+              </div>
+            </div>
+
+            <div id="offline-active-section" class="offline-active-section hidden">
+              <h3 class="offline-section-heading">Téléchargements en cours</h3>
+              <div id="offline-active-list" class="offline-active-list"></div>
+            </div>
+
+            <div class="catalog-toolbar">
+              <div class="feed-toolbar-row">
+                <div class="topbar-search offline-search-wrap">
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="offline-search" placeholder="Rechercher dans vos titres téléchargés...">
+                </div>
+                <div class="sort-control">
+                  <label for="offline-sort">Trier par</label>
+                  <select id="offline-sort" class="select-sort">
+                    <option value="recent" selected>Téléchargés récemment</option>
+                    <option value="duration">Plus longs d'abord</option>
+                    <option value="alpha-asc">Titre (A &rarr; Z)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-mosaic" id="offline-grid"></div>
+          </section>
+
+          <!-- ==================================================== -->
+          <!-- ÉCRAN 6 : ABONNEMENTS YOUTUBE                        -->
+          <!-- ==================================================== -->
+          <section id="screen-subscriptions" class="view">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">Mes Abonnements</h1>
+                <p class="view-subtitle" id="subs-subtitle">Dernières musiques publiées par vos chaînes abonnées</p>
+              </div>
+              <div class="view-header-actions">
+                <div class="topbar-search inline-filter-search">
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="subs-search" placeholder="Filtrer les abonnements...">
+                </div>
+                <div class="segmented-control" role="tablist" aria-label="Filtrer les abonnements">
+                  <button class="seg-btn active" data-subs-filter="music">Musiques uniquement</button>
+                  <button class="seg-btn" data-subs-filter="all">Toutes les vidéos</button>
+                </div>
+                <button id="btn-refresh-subs" class="btn btn-outline">Actualiser</button>
+              </div>
+            </div>
+
+            <div class="subs-channels-section" id="subs-channels-section">
+              <div class="subs-channels-header">
+                <span class="subs-channels-title">Chaînes abonnées (<span id="subs-channels-count">0</span>)</span>
+              </div>
+              <div class="subs-channels-strip" id="subs-channels-strip"></div>
+            </div>
+
+            <div id="subs-empty" class="empty-state-box hidden">
+              <h3 id="subs-empty-title">Connectez-vous à YouTube</h3>
+              <p id="subs-empty-desc">Connectez votre compte YouTube pour voir les sorties musicales de vos abonnements.</p>
+            </div>
+
+            <div class="grid-mosaic" id="subs-grid"></div>
+
+            <div id="subs-load-more-wrap" class="load-more-wrap hidden">
+              <button id="btn-subs-load-more" class="btn btn-outline">Charger plus de vidéos</button>
+            </div>
+          </section>
+
+          <!-- ==================================================== -->
+          <!-- ÉCRAN 7 : PAGE D'UNE CHAÎNE YOUTUBE                  -->
+          <!-- ==================================================== -->
+          <section id="screen-channel" class="view">
+            <div class="channel-topbar">
+              <button id="btn-channel-back" class="btn btn-ghost">&larr; Retour</button>
+              <div class="view-header-actions">
+                <div class="segmented-control" role="tablist" aria-label="Filtrer la chaîne">
+                  <button class="seg-btn active" data-channel-filter="all">Toutes les vidéos</button>
+                  <button class="seg-btn" data-channel-filter="music">Musiques uniquement</button>
+                </div>
+                <button id="btn-channel-open-yt" class="btn btn-ghost">Ouvrir sur YouTube &#8599;</button>
+              </div>
+            </div>
+
+            <div class="channel-hero" id="channel-hero">
+              <div class="channel-banner" id="channel-banner"></div>
+              <div class="channel-hero-body">
+                <img id="channel-avatar" class="channel-avatar hidden" src="" alt="">
+                <div class="channel-hero-info">
+                  <h1 id="channel-title" class="channel-title">Chaîne YouTube</h1>
+                  <p id="channel-meta" class="channel-meta"></p>
+                  <p id="channel-desc" class="channel-desc"></p>
+                </div>
+                <div class="channel-hero-actions">
+                  <button id="btn-channel-subscribe" class="btn btn-subscribe-yt">
+                    <span id="channel-subscribe-label">S'abonner</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="channel-loading" class="empty-state-box hidden">
+              <div class="spinner"></div>
+              <p>Chargement de la chaîne...</p>
+            </div>
+
+            <div class="grid-mosaic" id="channel-videos-grid"></div>
+
+            <div id="channel-load-more-wrap" class="load-more-wrap hidden">
+              <button id="btn-channel-load-more" class="btn btn-outline">Charger plus de vidéos</button>
+            </div>
+          </section>
+
+          <!-- ==================================================== -->
+          <!-- ÉCRAN 8 : HISTORIQUE YOUTUBE                         -->
+          <!-- ==================================================== -->
+          <section id="screen-history" class="view">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">Historique de visionnage</h1>
+                <p class="view-subtitle" id="history-subtitle">Synchronisé avec votre historique YouTube</p>
+              </div>
+              <div class="view-header-actions">
+                <div class="topbar-search inline-filter-search">
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="history-search" placeholder="Rechercher dans l'historique...">
+                </div>
+                <div class="segmented-control" role="tablist" aria-label="Filtrer l'historique">
+                  <button class="seg-btn active" data-history-filter="all">Tout (YouTube)</button>
+                  <button class="seg-btn" data-history-filter="music">Musiques uniquement</button>
+                </div>
+                <button id="btn-refresh-history" class="btn btn-outline">Actualiser</button>
+                <button id="btn-history-open-yt" class="btn btn-ghost" title="Ouvrir youtube.com/feed/history">YouTube &#8599;</button>
+              </div>
+            </div>
+
+            <div id="history-empty" class="empty-state-box hidden">
+              <h3 id="history-empty-title">Connectez-vous à YouTube</h3>
+              <p id="history-empty-desc">Connectez votre compte YouTube pour retrouver votre historique de visionnage.</p>
+            </div>
+
+            <div id="history-sections" class="history-sections"></div>
+
+            <div id="history-load-more-wrap" class="load-more-wrap hidden">
+              <button id="btn-history-load-more" class="btn btn-outline">Charger plus de vidéos</button>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- LECTEUR AUDIO HORS LIGNE NATIF -->
+    <audio id="offline-audio" preload="metadata"></audio>
+
+    <!-- DOCK VIDÉO YOUTUBE PERSISTANT -->
+    <div id="persistent-yt-dock" class="persistent-yt-dock mode-hidden">
+      <div class="yt-dock-header">
+        <span id="yt-dock-title" class="truncate">Vidéo YouTube</span>
+        <button id="btn-yt-dock-close" class="btn-dock-close" title="Revenir au mode Audio seul">&times;</button>
+      </div>
+      <div class="yt-dock-frame-wrap">
+        <div id="player-loading" class="player-loader">
+          <div class="spinner"></div>
+        </div>
+        <iframe
+          id="youtube-iframe"
+          class="youtube-iframe"
+          src=""
+          title="Lecteur audio YouTube CompositeSound"
+          frameborder="0"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+
+    <!-- BARRE DE LECTURE PERSISTANTE EN BAS -->
+    <footer id="player-bar" class="player-bar idle">
+      <div class="pb-left">
+        <div class="pb-thumb-wrap" id="pb-thumb-wrap" title="Ouvrir la vue En cours de lecture">
+          <img id="pb-thumb" class="pb-thumb" src="" alt="">
+          <div class="pb-thumb-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+        </div>
+        <div class="pb-meta" id="pb-info-click" title="Afficher la pochette et les chapitres">
+          <div id="pb-title" class="pb-title truncate">Aucune lecture en cours</div>
+          <div id="pb-track" class="pb-track truncate">Choisissez un mix, une playlist ou un titre hors ligne</div>
+        </div>
+        <button id="btn-pb-fav" class="pb-icon-btn pb-fav-btn" title="Ajouter aux favoris" aria-label="Favori">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </div>
+
+      <div class="pb-center">
+        <div class="pb-controls">
+          <button id="btn-pb-prev" class="pb-icon-btn" title="Piste précédente" aria-label="Piste précédente">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button id="btn-pb-play" class="pb-play-btn" title="Lire / Pause (Espace)" aria-label="Lire ou Pause">
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg class="icon-pause hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span class="pb-play-spinner hidden" aria-hidden="true"></span>
+          </button>
+          <button id="btn-pb-next" class="pb-icon-btn" title="Piste suivante" aria-label="Piste suivante">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+
+        <div class="pb-timeline">
+          <span id="pb-time-current" class="pb-time">0:00</span>
+          <input id="pb-seek" class="pb-slider pb-seek-slider" type="range" min="0" max="1000" value="0" aria-label="Progression">
+          <span id="pb-time-total" class="pb-time">0:00</span>
+        </div>
+      </div>
+
+      <div class="pb-right">
+        <div class="pb-volume-group">
+          <button id="btn-pb-mute" class="pb-icon-btn" title="Couper / Rétablir le son" aria-label="Volume">
+            <svg class="icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg class="icon-vol-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <input id="pb-volume" class="pb-slider pb-volume-slider" type="range" min="0" max="100" value="80" aria-label="Niveau sonore">
+        </div>
+
+        <button id="btn-pb-eq" class="pb-eq-btn" title="Égaliseur paramétrique 5 bandes" aria-label="Égaliseur paramétrique">EQ</button>
+
+        <button id="btn-pb-video" class="pb-icon-btn" title="Afficher / Masquer la vidéo YouTube" aria-label="Mode Vidéo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        </button>
+
+        <button id="btn-pb-open-yt" class="pb-icon-btn" title="Ouvrir sur YouTube" aria-label="Ouvrir sur YouTube">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </button>
+
+        <button id="btn-pb-expand" class="pb-icon-btn" title="Afficher la vue En cours de lecture" aria-label="Vue En cours">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MODALE UNIVERSELLE (PLAYLISTS / URL YOUTUBE) -->
+  <div id="cs-modal-backdrop" class="cs-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="cs-modal">
+      <div class="cs-modal-header">
+        <h3 id="cs-modal-title">Titre</h3>
+        <button id="btn-cs-modal-close" class="btn-dock-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div id="cs-modal-body" class="cs-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODALE ÉGALISEUR PARAMÉTRIQUE -->
+  <div id="eq-modal-backdrop" class="cs-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="cs-modal cs-modal-eq">
+      <div class="cs-modal-header">
+        <div class="eq-header-left">
+          <h3>Égaliseur paramétrique</h3>
+          <label class="eq-toggle-label">
+            <input type="checkbox" id="eq-enabled">
+            <span>Actif</span>
+          </label>
+        </div>
+        <button id="btn-eq-close" class="btn-dock-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="cs-modal-body">
+        <div class="eq-presets-row">
+          <div class="eq-presets-chips" id="eq-presets">
+            <button class="chip-mini" data-preset="flat">Plat</button>
+            <button class="chip-mini" data-preset="bass">Basses +</button>
+            <button class="chip-mini" data-preset="jazz">Jazz / Chaleur</button>
+            <button class="chip-mini" data-preset="clarity">Clarté / Aigus</button>
+            <button class="chip-mini" data-preset="vocal">Voix</button>
+            <button class="chip-mini" data-preset="night">Nuit douce</button>
+          </div>
+          <button id="btn-eq-reset" class="btn btn-ghost btn-mini-ctrl">Réinitialiser</button>
+        </div>
+
+        <div class="eq-preamp-row">
+          <label for="eq-preamp">Préampli</label>
+          <input id="eq-preamp" class="pb-slider eq-preamp-slider" type="range" min="-12" max="12" step="0.5" value="0">
+          <span id="eq-preamp-val" class="eq-val-mono">0.0 dB</span>
+        </div>
+
+        <div id="eq-bands-grid" class="eq-bands-grid"></div>
+
+        <p class="eq-note">
+          Actif sur toutes vos musiques locales hors ligne via Web Audio API, et synchronisé sur le lecteur YouTube lorsque le flux le permet.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

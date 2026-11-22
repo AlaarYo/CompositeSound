@@ -1,0 +1,23 @@
+{
+  "name": "compositesound",
+  "version": "0.1.0",
+  "description": "Application musicale de bureau connectée à vos recommandations YouTube",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/music-filter.test.js tests/youtube-parser.test.js tests/mood-classifier.test.js tests/playlists-store.test.js tests/offline-manager.test.js tests/history-reporter.test.js"
+  },
+  "keywords": [
+    "music",
+    "youtube",
+    "playlist",
+    "ost",
+    "electron",
+    "compositesound"
+  ],
+  "author": "CompositeSound",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^34.5.8"
+  }
+}
